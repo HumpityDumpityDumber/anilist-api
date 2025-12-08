@@ -2,7 +2,8 @@ from gql import Client, gql
 from gql.transport.aiohttp import AIOHTTPTransport
 import requests
 import webbrowser
-from http.server import BaseHTTPRequestHandler, HTTPServer
+import urllib.parse
+import base64
 
 audioType = "sub"  # or dub
 
@@ -147,24 +148,10 @@ def openInBrowser(anime, epNum, url):
 
   </html>
   '''
-
-  PORT = 8008
-
-  class Handler(BaseHTTPRequestHandler):
-      def do_GET(self):
-          self.send_response(200)
-          self.send_header('Content-type', 'text/html')
-          self.end_headers()
-          self.wfile.write(html.encode('utf-8'))
-
-  httpd = HTTPServer(("", PORT), Handler)
-  print(f"Serving at http://localhost:{PORT}")
-  webbrowser.open(f"http://localhost:{PORT}")
-
-  try:
-      httpd.serve_forever()
-  except KeyboardInterrupt:
-      print("\nLeaving... Goodbye.")
+  
+  html_base64 = base64.b64encode(html.encode('utf-8')).decode('utf-8')
+  data_uri = f"data:text/html;base64,{html_base64}"
+  webbrowser.open_new_tab(data_uri)
 
 
 if __name__ == "__main__":
